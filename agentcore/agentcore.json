@@ -1,0 +1,105 @@
+{
+  "$schema": "https://schema.agentcore.aws.dev/v1/agentcore.json",
+  "name": "reinventguide",
+  "version": 1,
+  "managedBy": "CDK",
+  "tags": {
+    "agentcore:created-by": "agentcore-cli",
+    "agentcore:project-name": "reinventguide"
+  },
+  "runtimes": [
+    {
+      "name": "concierge",
+      "build": "CodeZip",
+      "entrypoint": "main.py",
+      "codeLocation": "app/concierge/",
+      "runtimeVersion": "PYTHON_3_14",
+      "networkMode": "PUBLIC",
+      "protocol": "HTTP",
+      "description": "re:Invent Concierge: plans sessions, venues and calendars over the AWS Events API",
+      "requestHeaderAllowlist": [
+        "Authorization"
+      ],
+      "authorizerType": "CUSTOM_JWT",
+      "authorizerConfiguration": {
+        "customJwtAuthorizer": {
+          "discoveryUrl": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_NdvQjp0vF/.well-known/openid-configuration",
+          "allowedClients": [
+            "7vmom55m1qstvq8i71ph127bfq"
+          ]
+        }
+      },
+      "envVars": [
+        {
+          "name": "DEFAULT_EVENT_ID",
+          "value": "reinvent2026"
+        },
+        {
+          "name": "MODEL_ID",
+          "value": "us.amazon.nova-2-lite-v1:0"
+        },
+        {
+          "name": "NEW_RELIC_APP_NAME",
+          "value": "reinvent-concierge-agent"
+        },
+        {
+          "name": "NEW_RELIC_LICENSE_KEY_SECRET",
+          "value": "reinvent-concierge/newrelic-license-key"
+        },
+        {
+          "name": "NEW_RELIC_AI_MONITORING_ENABLED",
+          "value": "true"
+        },
+        {
+          "name": "NEW_RELIC_AI_MONITORING_RECORD_CONTENT_ENABLED",
+          "value": "true"
+        },
+        {
+          "name": "NEW_RELIC_DISTRIBUTED_TRACING_ENABLED",
+          "value": "true"
+        },
+        {
+          "name": "NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED",
+          "value": "true"
+        },
+        {
+          "name": "NEW_RELIC_LABELS",
+          "value": "service:reinvent-concierge;tier:agent;platform:agentcore"
+        },
+        {
+          "name": "NEW_RELIC_LOG",
+          "value": "stdout"
+        },
+        {
+          "name": "NEW_RELIC_LOG_LEVEL",
+          "value": "info"
+        },
+        {
+          "name": "NEW_RELIC_DISTRIBUTED_TRACING_SAMPLER_REMOTE_PARENT_SAMPLED",
+          "value": "always_on"
+        }
+      ],
+      "lifecycleConfiguration": {
+        "idleRuntimeSessionTimeout": 1800
+      },
+      "instrumentation": {
+        "enableOtel": false
+      },
+      "additionalPolicies": [
+        "newrelic-secret-policy.json"
+      ]
+    }
+  ],
+  "memories": [],
+  "credentials": [],
+  "evaluators": [],
+  "onlineEvalConfigs": [],
+  "agentCoreGateways": [],
+  "policyEngines": [],
+  "configBundles": [],
+  "abTests": [],
+  "httpGateways": [],
+  "harnesses": [],
+  "datasets": [],
+  "payments": []
+}

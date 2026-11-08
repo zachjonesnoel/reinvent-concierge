@@ -1,0 +1,65 @@
+# --- Secrets & credentials (never commit) ---
+.env
+.env.*
+!.env.example
+**/.env.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+credentials
+credentials.json
+secrets.json
+*.tfstate
+*.tfstate.*
+
+# --- Account-specific, generated locally ---
+# deploy.sh renders these from the committed *.example templates on first run. They hold your account ID and ARNs.
+agentcore/aws-targets.json
+app/concierge/newrelic-secret-policy.json
+# AgentCore CLI state (deployed-state.json: runtime and role ARNs), deploy logs and staged builds
+agentcore/.cli/
+agentcore/.cache/
+
+# --- CDK ---
+agentcore/cdk/cdk.out/
+agentcore/cdk/node_modules/
+agentcore/cdk/dist/
+agentcore/cdk/.cdk.staging/
+cdk.context.json
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+*.tgz
+coverage/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Logs, local data, large media ---
+*.log
+logs/
+# Demo recordings are too large for git: attach them to a release or use Git LFS instead.
+*.mp4
+*.webm
+*.mov
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

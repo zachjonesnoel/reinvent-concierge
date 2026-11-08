@@ -1,0 +1,572 @@
+{
+  "name": "re:Invent Concierge",
+  "permissions": "PUBLIC_READ_WRITE",
+  "pages": [
+    {
+      "name": "Chat experience",
+      "widgets": [
+        {
+          "title": "Chat turns",
+          "layout": {
+            "column": 1,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT count(*) SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Time to first token (ms)",
+          "layout": {
+            "column": 5,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT percentile(time_to_first_token_ms, 50, 95) SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Turn duration (ms)",
+          "layout": {
+            "column": 9,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT percentile(duration_ms, 50, 95) SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Failed turns %",
+          "layout": {
+            "column": 1,
+            "row": 4,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT percentage(count(*), WHERE error != '') SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Tools used",
+          "layout": {
+            "column": 5,
+            "row": 4,
+            "width": 8,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.table"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT average(tool_calls) AS 'tools per turn', count(*) AS turns FACET tools SINCE 1 day ago LIMIT 15"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Sign-in and aborts",
+          "layout": {
+            "column": 1,
+            "row": 7,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.billboard"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT percentage(count(*), WHERE auth_retried IS TRUE) AS 'auth retried %', percentage(count(*), WHERE client_aborted IS TRUE) AS 'abandoned %' SINCE 1 day ago"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Recent errors",
+          "layout": {
+            "column": 5,
+            "row": 7,
+            "width": 8,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.table"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT timestamp, error, tools, duration_ms WHERE error != '' SINCE 1 day ago LIMIT 20"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Web Function",
+      "widgets": [
+        {
+          "title": "Cold starts (new environments)",
+          "layout": {
+            "column": 1,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeEnvironment SELECT count(*) SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Startup time p95 (ms)",
+          "layout": {
+            "column": 5,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeEnvironment SELECT percentile(startupMs, 50, 95) SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Throughput by route",
+          "layout": {
+            "column": 9,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM Transaction SELECT count(*) WHERE appName = 'reinvent-concierge-web' FACET name SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Errors by route",
+          "layout": {
+            "column": 1,
+            "row": 4,
+            "width": 6,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.table"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM TransactionError SELECT count(*) WHERE appName = 'reinvent-concierge-web' FACET transactionName, error.class SINCE 1 day ago"
+              }
+            ]
+          }
+        },
+        {
+          "title": "External calls p95 (ms)",
+          "layout": {
+            "column": 7,
+            "row": 4,
+            "width": 6,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM Span SELECT percentile(duration.ms, 95) WHERE appName = 'reinvent-concierge-web' AND span.kind = 'client' FACET peer.hostname SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Event loop and memory",
+          "layout": {
+            "column": 1,
+            "row": 7,
+            "width": 6,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM Metric SELECT average(apm.service.memory.physical) AS 'memory MB' WHERE appName = 'reinvent-concierge-web' SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Non-chat latency p95 (ms)",
+          "layout": {
+            "column": 7,
+            "row": 7,
+            "width": 6,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM Transaction SELECT percentile(duration * 1000, 95) WHERE appName = 'reinvent-concierge-web' AND name NOT LIKE '%/api/chat' FACET name SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agent and model",
+      "widgets": [
+        {
+          "title": "LLM calls by model",
+          "layout": {
+            "column": 1,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM LlmChatCompletionSummary SELECT count(*) FACET response.model SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "LLM latency p95 (ms)",
+          "layout": {
+            "column": 5,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM LlmChatCompletionSummary SELECT percentile(duration, 50, 95) SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "LLM errors",
+          "layout": {
+            "column": 9,
+            "row": 1,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM LlmChatCompletionSummary SELECT count(*) WHERE error IS TRUE FACET response.model SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Tokens",
+          "layout": {
+            "column": 1,
+            "row": 4,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT sum(input_tokens) AS input, sum(output_tokens) AS output SINCE 1 day ago TIMESERIES"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Tokens per conversation",
+          "layout": {
+            "column": 5,
+            "row": 4,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.bar"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT sum(total_tokens) FACET `id` SINCE 1 day ago LIMIT 15"
+              }
+            ],
+            "facet": {
+              "showOtherSeries": false
+            }
+          }
+        },
+        {
+          "title": "Tools: calls, p95, errors",
+          "layout": {
+            "column": 9,
+            "row": 4,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.table"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM LlmTool SELECT count(*) AS calls, percentile(duration, 95) AS 'p95 ms', filter(count(*), WHERE error IS TRUE) AS errors FACET name SINCE 1 day ago LIMIT 25"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Events API and party list",
+          "layout": {
+            "column": 1,
+            "row": 7,
+            "width": 12,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.table"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM Span SELECT count(*), percentile(duration.ms, 95) WHERE appName = 'reinvent-concierge-agent' AND (http.url LIKE '%api.awsevents.com%' OR http.url LIKE '%conferenceparties.com%') FACET http.url, http.statusCode SINCE 1 day ago LIMIT 20"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Agent runs",
+          "layout": {
+            "column": 1,
+            "row": 10,
+            "width": 6,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM LlmAgent SELECT count(*), percentile(duration, 50, 95) SINCE 1 day ago TIMESERIES"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Input tokens per turn",
+          "layout": {
+            "column": 7,
+            "row": 10,
+            "width": 6,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountIds": [
+                  8237500
+                ],
+                "query": "FROM ConciergeChat SELECT percentile(input_tokens, 50, 95), average(history_turns) SINCE 1 day ago TIMESERIES"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

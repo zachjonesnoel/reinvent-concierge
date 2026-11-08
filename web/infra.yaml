@@ -1,0 +1,90 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  re:Invent Concierge web tier support resources: KMS key and DynamoDB table for
+  server-side Builder ID token storage, and the Lambda Web Function execution role.
+
+Parameters:
+  FunctionName:
+    Type: String
+    Default: reinvent-concierge
+
+Resources:
+  TokenKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Envelope-encrypts attendee tokens for re:Invent Concierge
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AccountAdmin
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root" }
+            Action: "kms:*"
+            Resource: "*"
+
+  TokenKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub "alias/${FunctionName}-tokens"
+      TargetKeyId: !Ref TokenKey
+
+  SessionTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !Ref TokenKey
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: false }
+
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Execution role for the re:Invent Concierge Lambda Web Function
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: concierge-web
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Logs
+                Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/web/${FunctionName}*"
+              - Sid: Sessions
+                Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+                Resource: !GetAtt SessionTable.Arn
+              - Sid: TokenEnvelope
+                Effect: Allow
+                Action: [kms:GenerateDataKey, kms:Decrypt]
+                Resource: !GetAtt TokenKey.Arn
+                Condition:
+                  StringEquals: { "kms:EncryptionContext:app": reinvent-concierge }
+              - Sid: TableEncryption
+                Effect: Allow
+                Action: [kms:Decrypt, kms:GenerateDataKey, kms:DescribeKey]
+                Resource: !GetAtt TokenKey.Arn
+                Condition:
+                  StringEquals: { "kms:ViaService": !Sub "dynamodb.${AWS::Region}.amazonaws.com" }
+
+Outputs:
+  ExecutionRoleArn:
+    Value: !GetAtt ExecutionRole.Arn
+  TableName:
+    Value: !Ref SessionTable
+  KmsKeyArn:
+    Value: !GetAtt TokenKey.Arn

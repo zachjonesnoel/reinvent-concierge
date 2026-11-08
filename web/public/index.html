@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120E2E">
+  <meta name="description" content="A personal concierge for AWS re:Invent 2026: sessions, directions around Las Vegas, day plans, evening events and calendar exports.">
+  <title>re:Invent Concierge</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="re:Invent Concierge home">
+      <img src="/icon.svg" alt="" width="34" height="34">
+      <span class="wordmark">re:Invent <b>Concierge</b></span>
+    </a>
+    <nav class="account" id="signed-out-nav" hidden>
+      <a class="button gold small" href="#signin">Sign in</a>
+    </nav>
+    <nav class="account" id="account" hidden>
+      <button class="ghost" id="history-toggle" type="button" aria-controls="history" aria-expanded="false">History</button>
+      <button class="ghost" id="new-chat" type="button">New chat</button>
+      <details class="menu">
+        <summary id="account-email">Signed in</summary>
+        <div class="menu-body">
+          <button type="button" id="sign-out">Sign out of the concierge</button>
+          <a id="builder-logout" hidden>Also end my Builder ID browser session</a>
+        </div>
+      </details>
+    </nav>
+  </header>
+
+  <!-- ===================== Landing (signed out) ===================== -->
+  <main class="landing" id="landing" hidden>
+    <section class="marquee-wrap" aria-labelledby="hero-title">
+      <div class="marquee">
+        <div class="marquee-inner">
+          <svg class="hero-bell" viewBox="0 0 120 92" aria-hidden="true">
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path class="tube pink" d="M24 70a36 36 0 0 1 72 0" stroke-width="6"/>
+              <path class="tube pink dim" d="M38 56a20 20 0 0 1 12-13" stroke-width="3"/>
+              <path class="tube cyan" d="M12 80h96" stroke-width="6"/>
+              <path class="tube pink" d="M60 34v-8" stroke-width="5"/>
+            </g>
+            <path class="star" d="M60 2l3 8.6 8.8-2.6-5.4 7.5 7.3 5.4-9.2.4.4 9.2-4.9-7.7-4.9 7.7.4-9.2-9.2-.4 7.3-5.4-5.4-7.5 8.8 2.6z"/>
+          </svg>
+          <h1 id="hero-title" class="neon-title"><span class="re">re:Invent</span> <span class="concierge">Concierge</span></h1>
+          <p class="hero-copy">Your sidekick for AWS re:Invent 2026 in Las Vegas. Ask about sessions, get around the Strip, and leave with a plan for your day and your night.</p>
+          <div class="hero-actions">
+            <a class="button gold" href="#signin">Sign in with AWS Builder ID</a>
+            <a class="button outline" href="#ask">See what it can do</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ask" id="ask" aria-labelledby="ask-title">
+      <h2 id="ask-title">Ask it things like</h2>
+      <ul class="examples">
+        <li><p class="bubble">Find 300-level workshops on agentic AI that still have seats</p>
+            <p class="answer">Searches the whole session catalog by topic, level, format, day, time and seat availability.</p></li>
+        <li><p class="bubble">I loved SVS301. What else is like it?</p>
+            <p class="answer">Finds sessions with similar topics, services and content, optionally on the same day.</p></li>
+        <li><p class="bubble">How do I get from the Venetian to Caesars Forum?</p>
+            <p class="answer">Step-by-step directions, travel time, the shuttle or Monorail option, and Google or Apple Maps links.</p></li>
+        <li><p class="bubble">Plan my Tuesday around serverless, staying near the Venetian</p>
+            <p class="answer">A day with no overlaps and enough time to get between venues, checked before you see it.</p></li>
+        <li><p class="bubble">What parties are on Wednesday after 6pm near Caesars Palace?</p>
+            <p class="answer">Evening events from the community party list, with RSVP links and how to get there.</p></li>
+        <li><p class="bubble">Put my reserved sessions in my calendar and make me a guide for tomorrow</p>
+            <p class="answer">A calendar file for Google, Outlook or Apple, and a phone-friendly guide with a route map and leave-by times.</p></li>
+        <li><p class="bubble">Reserve COP401 and favorite the repeat on Thursday</p>
+            <p class="answer">Changes your re:Invent schedule, only after you confirm, and tells you what didn't go through.</p></li>
+      </ul>
+    </section>
+
+    <section class="day" aria-labelledby="day-title">
+      <h2 id="day-title">An example day, sorted</h2>
+      <ol class="route">
+        <li class="stop"><time>9:00</time><span>Breakout session</span><small>The Venetian</small></li>
+        <li class="leg walk"><span>Walk 20 min</span></li>
+        <li class="stop"><time>10:30</time><span>Workshop</span><small>Caesars Forum</small></li>
+        <li class="leg ride"><span>Shuttle 30 min</span></li>
+        <li class="stop"><time>1:00</time><span>Code talk</span><small>MGM Grand</small></li>
+        <li class="leg ride"><span>Shuttle 30 min</span></li>
+        <li class="stop night"><time>6:00</time><span>Evening reception</span><small>Caesars Palace</small></li>
+        <li class="stop end"><span>In your calendar and on your phone</span></li>
+      </ol>
+    </section>
+
+    <section class="signin" id="signin" aria-labelledby="signin-title">
+      <h2 id="signin-title">Sign in</h2>
+      <p class="lede">Use the AWS Builder ID you registered for re:Invent with. It takes three steps.</p>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <h3>Sign in with your AWS Builder ID</h3>
+            <p>Sign-in opens in a new tab.</p>
+            <button class="button gold" id="start-signin" type="button">Sign in with AWS Builder ID</button>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <h3>Copy the address you land on</h3>
+            <p>After signing in, that tab tries to open <code id="redirect-hint">http://localhost:8489/callback?code=…</code>
+              and shows an error such as "This site can't be reached". That's expected. Copy the full address from its address bar.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <form id="complete-form">
+            <h3>Paste it here</h3>
+            <label class="sr-only" for="callback-url">Address you landed on</label>
+            <input id="callback-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                   placeholder="http://localhost:8489/callback?code=…&amp;state=…" required>
+            <button class="button gold" type="submit">Finish sign-in</button>
+            <p class="hint">The code works for about 5 minutes, and only in this browser.</p>
+          </form>
+        </li>
+      </ol>
+      <p class="error" id="signin-error" role="alert" hidden></p>
+    </section>
+
+    <footer class="fineprint">
+      <p>An unofficial, personal project. Not affiliated with or endorsed by AWS. Session data comes from the AWS Events API using your own Builder ID;
+        your tokens and chats are stored encrypted with AWS KMS. Evening events come from the community list at conferenceparties.com.</p>
+    </footer>
+  </main>
+
+  <!-- ===================== App (signed in) ===================== -->
+  <div class="app" id="app" hidden>
+    <aside class="history" id="history" aria-label="Chat history">
+      <div class="history-head">
+        <h2>Your chats</h2>
+        <button class="ghost small" id="history-close" type="button" aria-label="Close history">Close</button>
+      </div>
+      <button class="button gold small wide" id="history-new" type="button">New chat</button>
+      <ul class="history-list" id="history-list"></ul>
+      <p class="history-empty" id="history-empty">Your conversations show up here, on any device you sign in on.</p>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <section class="chat" id="chat">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="empty" id="empty">
+          <h2>What are we planning?</h2>
+          <div class="suggestions" id="suggestions">
+            <button type="button">Plan my Tuesday around serverless and event-driven architecture, staying near the Venetian</button>
+            <button type="button">Find 300-level workshops on agentic AI with seats still available</button>
+            <button type="button">What's on my schedule right now?</button>
+            <button type="button">How do I get from the Venetian to MGM Grand?</button>
+            <button type="button">Make me a navigation guide for tomorrow from my hotel, the ARIA</button>
+            <button type="button">What parties and dinners are on Tuesday evening near the Venetian?</button>
+          </div>
+        </div>
+      </div>
+      <form class="composer" id="composer">
+        <label class="sr-only" for="prompt">Message</label>
+        <textarea id="prompt" rows="1" placeholder="Ask about sessions, venues, parties or your plan" maxlength="4000" required></textarea>
+        <button class="send" type="submit" id="send" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg>
+        </button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
